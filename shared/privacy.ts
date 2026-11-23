@@ -29,6 +29,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
       'Health information: your blood group, any medical conditions you choose to share, and your donation history (dates and hospitals).',
       'Blood requests you post: patient name, blood group, units needed, hospital, place and contact number.',
       'Device information: a notification token for your phone, so we can send you alerts.',
+      'Photos for thank-you posters: if you add a photo to a poster, it is sent to our server only to draw that poster and is not stored.',
       'Donors without the app: volunteers may add a donor who agreed to be listed, with the same details as above.',
     ],
   },

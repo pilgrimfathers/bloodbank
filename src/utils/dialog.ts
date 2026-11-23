@@ -21,3 +21,17 @@ export function confirmAction(title: string, message: string, confirmText = tran
     ], { cancelable: true, onDismiss: () => resolve(false) });
   });
 }
+
+// Shows a message with an extra action button. Resolves true if the extra
+// action was chosen, false for OK or dismiss.
+export function messageWithAction(title: string, message: string, actionText: string): Promise<boolean> {
+  if (Platform.OS === 'web') {
+    return Promise.resolve(window.confirm(`${title}\n\n${message}\n\n${actionText}?`));
+  }
+  return new Promise(resolve => {
+    Alert.alert(title, message, [
+      { text: translate('common.ok'), style: 'cancel', onPress: () => resolve(false) },
+      { text: actionText, onPress: () => resolve(true) },
+    ], { cancelable: true, onDismiss: () => resolve(false) });
+  });
+}

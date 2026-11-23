@@ -2,7 +2,7 @@
   "expo": {
     "name": "Blood Bank Kerala",
     "slug": "blood-bank",
-    "version": "2.1.1",
+    "version": "2.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "bloodbank",
@@ -53,6 +53,15 @@
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true
           }
+        }
+      ],
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pick a photo to add to your thank-you poster.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ]
     ],

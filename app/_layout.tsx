@@ -119,6 +119,7 @@ function RootNavigator() {
         <Stack.Screen name="donor/[id]" />
         <Stack.Screen name="donor/edit" />
         <Stack.Screen name="donation/new" />
+        <Stack.Screen name="donation/poster" />
         <Stack.Screen name="profile/edit" />
         <Stack.Screen name="find-donors" />
         <Stack.Screen name="tour" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />

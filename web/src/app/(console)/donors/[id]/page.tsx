@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { collection, doc, getDocs, query, updateDoc, where } from "firebase/firestore";
 import {
-  Combine, MessageCircle, Pencil, Phone, Search, ShieldCheck, ShieldOff, Trash2, UserCheck, UserRoundX, UserX, Droplet,
+  Combine, MessageCircle, Pencil, Phone, Search, ShieldCheck, ShieldOff, Trash2, UserCheck, UserRoundX, UserX, Droplet, Sparkles,
 } from "lucide-react";
 import { COOLOFF_MONTHS, KERALA_DISTRICTS } from "@shared/constants";
 import { DONOR_ENDPOINTS, type MergeDonorResult } from "@shared/donors";
@@ -18,6 +18,7 @@ import {
   callNotifyApi, coversDistrict, deleteAddedDonor, deleteDonation, getDonations, getUser, logDonation, mapUser,
 } from "@/lib/data";
 import { DonorRing } from "@/components/eligibility";
+import { PosterDialog, type PosterDetails } from "@/components/poster";
 import {
   DonorForm, DonorFormError, findDuplicateDonor, fromDateInput, toDateValue, type DonorFormValues,
 } from "@/components/donor-form";
@@ -49,6 +50,8 @@ function DonorDetail() {
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [poster, setPoster] = useState<PosterDetails | null>(null);
+  const [posterOpen, setPosterOpen] = useState(false);
 
   const apply = useCallback((result: Awaited<ReturnType<typeof fetchDonor>>) => {
     setStatus(result.status);
@@ -94,6 +97,7 @@ function DonorDetail() {
 
   const update = async (patch: Partial<UserProfile>, success?: string) => {
     setMessage(null);
+    setPoster(null);
     try {
       await updateDoc(doc(firestore, "users", donor.id), { ...patch, updatedAt: new Date() });
       setDonor({ ...donor, ...patch });
@@ -101,6 +105,7 @@ function DonorDetail() {
     } catch (error) {
       console.error("Error updating donor:", error);
       setMessage(t("donorPage.couldNotUpdate"));
+      setPoster(null);
     }
   };
 
@@ -132,6 +137,7 @@ function DonorDetail() {
     setDonor({ ...donor, ...details });
     setEditing(false);
     setMessage(t("donorPage.saved"));
+    setPoster(null);
   };
 
   const handleDeleteDonor = async () => {
@@ -144,6 +150,7 @@ function DonorDetail() {
     } catch (error) {
       console.error("Error deleting donor:", error);
       setMessage(t("donorPage.couldNotDeleteDonor"));
+      setPoster(null);
     }
   };
 
@@ -155,6 +162,7 @@ function DonorDetail() {
     } catch (error) {
       console.error("Error deleting donation:", error);
       setMessage(t("donorPage.couldNotDeleteDonation"));
+      setPoster(null);
     }
   };
 
@@ -175,8 +183,14 @@ function DonorDetail() {
       </div>
 
       {message && (
-        <p role="status" className="mb-6 rounded-lg bg-info-tint px-4 py-3 text-info">{message}</p>
+        <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-info-tint px-4 py-3 text-info">
+          <p>{message}</p>
+          {poster && (
+            <Button variant="secondary" icon={Sparkles} onClick={() => setPosterOpen(true)}>{t("poster.get")}</Button>
+          )}
+        </div>
       )}
+      {poster && posterOpen && <PosterDialog details={poster} onClose={() => setPosterOpen(false)} />}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0 space-y-6">
@@ -285,9 +299,10 @@ function DonorDetail() {
               donations={donations}
               requestId={requestId}
               recorder={{ id: me.id, name: me.name }}
-              onLogged={async () => {
+              onLogged={async logged => {
                 await load();
                 setMessage(t("donorPage.donationLogged", { name: donor.name, months: COOLOFF_MONTHS }));
+                setPoster(logged);
               }}
             />
           )}
@@ -372,7 +387,7 @@ function LogDonation({ donor, donations, requestId, recorder, onLogged }: {
   donations: Donation[];
   requestId: string | null;
   recorder: { id: string; name: string };
-  onLogged: () => Promise<void>;
+  onLogged: (logged: PosterDetails) => Promise<void>;
 }) {
   const { t, formatDate } = useI18n();
   const [date, setDate] = useState(toDateValue());
@@ -398,9 +413,16 @@ function LogDonation({ donor, donations, requestId, recorder, onLogged }: {
     setSaving(true);
     try {
       await logDonation(donor, { date: donationDate, hospital, requestId }, recorder);
+      const logged: PosterDetails = {
+        name: donor.name,
+        bloodType: donor.bloodType,
+        date,
+        hospital,
+        donationCount: (donor.donationCount ?? donations.length) + 1,
+      };
       setHospital("");
       setDate(toDateValue());
-      await onLogged();
+      await onLogged(logged);
     } catch (err) {
       console.error("Error logging donation:", err);
       setError(t("donorPage.log.couldNotLog"));

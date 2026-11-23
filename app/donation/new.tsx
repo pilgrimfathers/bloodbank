@@ -7,7 +7,7 @@ import { useCurrentUser } from '@/src/context/UserContext';
 import { COOLOFF_MONTHS } from '@/shared/constants';
 import { Donation, UserProfile } from '@/shared/types';
 import { coversDistrict, getDonations, getUser, logDonation } from '@/src/utils/data';
-import { confirmAction, showMessage } from '@/src/utils/dialog';
+import { confirmAction, messageWithAction, showMessage } from '@/src/utils/dialog';
 import { addMonths } from '@/shared/eligibility';
 import { palette, space } from '@/src/theme';
 import DateField from '@/src/components/DateField';
@@ -88,13 +88,28 @@ export default function NewDonationScreen() {
     try {
       await logDonation(donor, { date: donationDate, hospital, requestId }, { id: me.id, name: me.name });
       const nextDate = formatDate(addMonths(donationDate, COOLOFF_MONTHS));
-      showMessage(
+      const wantsPoster = await messageWithAction(
         t('donationNew.savedTitle'),
         isSelf
           ? t('donationNew.savedSelf', { date: nextDate })
           : t('donationNew.savedOther', { name: donor.name, date: nextDate }),
+        t('poster.get'),
       );
-      router.back();
+      if (wantsPoster) {
+        const pad = (n: number) => String(n).padStart(2, '0');
+        router.replace({
+          pathname: '/donation/poster',
+          params: {
+            name: donor.name,
+            bloodType: donor.bloodType,
+            date: `${donationDate.getFullYear()}-${pad(donationDate.getMonth() + 1)}-${pad(donationDate.getDate())}`,
+            hospital,
+            count: String((donor.donationCount ?? history.length) + 1),
+          },
+        });
+      } else {
+        router.back();
+      }
     } catch (error) {
       console.error('Error logging donation:', error);
       showMessage(t('donationNew.couldNotSave'), t('common.checkConnection'));

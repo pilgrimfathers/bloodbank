@@ -4,6 +4,7 @@ import {
 } from "firebase/firestore";
 import type { BloodRequest, Donation, UserProfile } from "@shared/types";
 import { toDate } from "@shared/format";
+import { POSTER_PATH, type PosterRequest } from "@shared/poster";
 import { auth, firestore } from "./firebase";
 
 // Mirrors src/utils/data.ts in the mobile app. Kept per-app because each app
@@ -107,6 +108,22 @@ export async function deleteAddedDonor(donor: UserProfile) {
   donations.docs.forEach(d => batch.delete(d.ref));
   batch.delete(doc(firestore, "users", donor.id));
   await batch.commit();
+}
+
+// Renders a thank-you poster on the server and returns the PNG.
+export async function fetchPoster(body: PosterRequest): Promise<Blob> {
+  const token = await auth.currentUser?.getIdToken();
+  if (!token) throw new Error("Log in again to make a poster.");
+  const response = await fetch(POSTER_PATH, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    const json = await response.json().catch(() => ({}));
+    throw new Error(json.error ?? "Could not make the poster.");
+  }
+  return response.blob();
 }
 
 // Calls the notification API as the signed-in user.

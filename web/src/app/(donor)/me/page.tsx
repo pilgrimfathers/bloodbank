@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { doc, updateDoc } from "firebase/firestore";
-import { BellRing, Droplet, HandHeart, Pencil, UserSearch } from "lucide-react";
+import { BellRing, Droplet, HandHeart, Pencil, Sparkles, UserSearch } from "lucide-react";
 import { COOLOFF_MONTHS } from "@shared/constants";
 import { addMonths } from "@shared/eligibility";
 import type { Donation } from "@shared/types";
@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { getDonations, logDonation } from "@/lib/data";
 import { fromDateInput, toDateValue } from "@/components/donor-form";
 import { DonorRing } from "@/components/eligibility";
+import { PosterDialog, type PosterDetails } from "@/components/poster";
 import { VisibilityPicker } from "@/components/visibility";
 import { Button, ButtonLink, Field, Surface, cx } from "@/components/ui";
 import { useI18n, type StringKey } from "@/i18n";
@@ -21,6 +22,8 @@ export default function MyDonorPage() {
   const { t, formatDate, districtName } = useI18n();
   const [donations, setDonations] = useState<Donation[] | null>(null);
   const [showDonated, setShowDonated] = useState(false);
+  const [poster, setPoster] = useState<PosterDetails | null>(null);
+  const [posterOpen, setPosterOpen] = useState(false);
   const [savingAvailability, setSavingAvailability] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -86,12 +89,24 @@ export default function MyDonorPage() {
 
       {showDonated && (
         <LogDonationForm
-          onDone={() => {
+          onDone={logged => {
             setShowDonated(false);
             loadDonations();
+            if (logged) {
+              setPoster(logged);
+              setPosterOpen(true);
+            }
           }}
         />
       )}
+
+      {poster && !showDonated && (
+        <Surface className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <p className="text-sm text-ink-muted">{t("poster.subtitle")}</p>
+          <Button variant="secondary" icon={Sparkles} onClick={() => setPosterOpen(true)}>{t("poster.get")}</Button>
+        </Surface>
+      )}
+      {poster && posterOpen && <PosterDialog details={poster} onClose={() => setPosterOpen(false)} />}
 
       <Surface className="flex items-center justify-between gap-4 p-4">
         <div>
@@ -183,7 +198,7 @@ export default function MyDonorPage() {
   );
 }
 
-function LogDonationForm({ onDone }: { onDone: () => void }) {
+function LogDonationForm({ onDone }: { onDone: (logged?: PosterDetails) => void }) {
   const { profile } = useAuth();
   const { t, formatDate } = useI18n();
   const [date, setDate] = useState(toDateValue());
@@ -212,7 +227,13 @@ function LogDonationForm({ onDone }: { onDone: () => void }) {
     setError(null);
     try {
       await logDonation(profile, { date: donationDate, hospital }, { id: profile.id, name: profile.name });
-      onDone();
+      onDone({
+        name: profile.name,
+        bloodType: profile.bloodType,
+        date,
+        hospital,
+        donationCount: (profile.donationCount ?? 0) + 1,
+      });
     } catch (err) {
       console.error("Error logging donation:", err);
       setError(t("me.couldNotSave"));
@@ -236,7 +257,7 @@ function LogDonationForm({ onDone }: { onDone: () => void }) {
         {error && <p role="alert" className="rounded-lg bg-blood-tint px-3 py-2 text-sm text-blood">{error}</p>}
         <div className="flex gap-2">
           <Button type="submit" loading={saving}>{t("me.log.save")}</Button>
-          <Button type="button" variant="quiet" onClick={onDone}>{t("common.cancel")}</Button>
+          <Button type="button" variant="quiet" onClick={() => onDone()}>{t("common.cancel")}</Button>
         </div>
       </form>
     </Surface>

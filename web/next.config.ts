@@ -10,6 +10,13 @@ const nextConfig: NextConfig = {
     root: repoRoot,
   },
   outputFileTracingRoot: repoRoot,
+  // resvg is a native addon and harfbuzzjs loads its wasm from disk; load both
+  // from node_modules instead of bundling.
+  serverExternalPackages: ["@resvg/resvg-js", "harfbuzzjs"],
+  // Poster fonts and the HarfBuzz wasm are read from disk at runtime.
+  outputFileTracingIncludes: {
+    "/api/poster": ["./src/assets/fonts/**", "./node_modules/harfbuzzjs/dist/*.wasm"],
+  },
 };
 
 export default nextConfig;
