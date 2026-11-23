@@ -1,14 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Anek_Malayalam } from "next/font/google";
+import localFont from "next/font/local";
 import { AuthProvider } from "@/lib/auth";
 import { LanguageProvider } from "@/i18n";
 import "./globals.css";
 
 // One family for the whole console; the Malayalam cut also covers Latin.
-const anek = Anek_Malayalam({
+// Served from the repo (also used by the poster renderer) rather than
+// next/font/google, whose Turbopack loader fails on Vercel builds.
+const anek = localFont({
   variable: "--font-anek",
-  subsets: ["latin", "malayalam"],
-  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+  src: [
+    { path: "../assets/fonts/AnekMalayalam-400.ttf", weight: "400", style: "normal" },
+    { path: "../assets/fonts/AnekMalayalam-500.ttf", weight: "500", style: "normal" },
+    { path: "../assets/fonts/AnekMalayalam-600.ttf", weight: "600", style: "normal" },
+    { path: "../assets/fonts/AnekMalayalam-700.ttf", weight: "700", style: "normal" },
+    { path: "../assets/fonts/AnekMalayalam-800.ttf", weight: "800", style: "normal" },
+  ],
 });
 
 const description = "Volunteer console for Blood Bank Kerala: blood requests, donors and donations across Kerala.";
