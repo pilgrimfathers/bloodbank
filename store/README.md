@@ -30,7 +30,7 @@ Blood Bank Kerala connects people who need blood with willing donors across all 
 
 FOR DONORS
 • Register once with your blood group, district and phone number.
-• See exactly when you can donate again. The ring around your blood group fills up over the 6 months after each donation, and the app reminds you on the day you are ready.
+• See exactly when you can donate again. The ring around your blood group fills up over the 3 months after each donation, and the app reminds you on the day you are ready.
 • Log your donations and keep your full donation history in one place.
 • Get a notification when someone needs your blood group. Volunteers review every request first, so you only hear about real needs.
 • Turn off "Available to donate" any time you need a break.
@@ -134,7 +134,7 @@ For release `2.0.0`:
 <en-US>
 Blood Bank is now Blood Bank Kerala, covering all 14 districts.
 • Fresh new design
-• See when you can donate again: a 6-month cool-off, tracked for you
+• See when you can donate again: a 3-month cool-off, tracked for you
 • Log your donations and see your history
 • Alerts when someone needs your blood group
 • Post blood requests; volunteers find matching donors

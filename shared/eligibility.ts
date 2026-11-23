@@ -3,7 +3,7 @@ import { COOLOFF_MONTHS } from './constants';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Adds calendar months, clamping to the last day of the target month
-// (e.g. 31 Aug + 6 months = 28/29 Feb, not 2/3 Mar).
+// (e.g. 30 Nov + 3 months = 28/29 Feb, not 1/2 Mar).
 export function addMonths(date: Date, months: number): Date {
   const result = new Date(date.getFullYear(), date.getMonth() + months, 1);
   const lastDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate();

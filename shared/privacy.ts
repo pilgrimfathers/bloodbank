@@ -35,7 +35,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
   {
     title: 'How we use it',
     bullets: [
-      'To show you when you can donate again, based on a six-month gap between donations.',
+      'To show you when you can donate again, based on a three-month gap between donations.',
       'To let volunteers find and call suitable donors when someone needs blood.',
       'To send you notifications about blood requests that match your blood group, and a reminder when you can donate again.',
       'To keep a record of donations so the same donor is not asked too often.',

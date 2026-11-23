@@ -23,27 +23,27 @@ describe('getEligibility', () => {
     expect(getEligibility(null, now)).toEqual({ eligible: true, eligibleFrom: null, daysRemaining: 0 });
   });
 
-  it('is not eligible inside the 6 month cool-off', () => {
-    const result = getEligibility(new Date(2026, 5, 1), now);
+  it('is not eligible inside the 3 month cool-off', () => {
+    const result = getEligibility(new Date(2026, 7, 1), now);
     expect(result.eligible).toBe(false);
-    expect(result.eligibleFrom).toEqual(new Date(2026, 11, 1));
-    expect(result.daysRemaining).toBe(71);
+    expect(result.eligibleFrom).toEqual(new Date(2026, 10, 1));
+    expect(result.daysRemaining).toBe(41);
   });
 
   it('becomes eligible on the exact day the cool-off ends', () => {
-    const result = getEligibility(new Date(2026, 2, 21, 9, 0), now);
+    const result = getEligibility(new Date(2026, 5, 21, 9, 0), now);
     expect(result.eligible).toBe(true);
     expect(result.daysRemaining).toBe(0);
   });
 
   it('is not eligible the day before', () => {
-    const result = getEligibility(new Date(2026, 2, 22), now);
+    const result = getEligibility(new Date(2026, 5, 22), now);
     expect(result.eligible).toBe(false);
     expect(result.daysRemaining).toBe(1);
   });
 
   it('ignores time of day on the donation date', () => {
-    expect(nextEligibleDate(new Date(2026, 2, 21, 23, 59))).toEqual(new Date(2026, 8, 21));
+    expect(nextEligibleDate(new Date(2026, 5, 21, 23, 59))).toEqual(new Date(2026, 8, 21));
   });
 });
 

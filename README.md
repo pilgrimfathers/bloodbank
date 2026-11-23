@@ -6,7 +6,7 @@ A cross-platform app built with Expo and React Native that connects blood donors
 
 - 🔐 Secure authentication with Firebase
 - 🗺️ Kerala-wide: donors and requests are tagged by district
-- 🩸 Donation history with a 6-month cool-off (configurable via `COOLOFF_MONTHS` in `app/constants`)
+- 🩸 Donation history with a 3-month cool-off (configurable via `COOLOFF_MONTHS` in `app/constants`)
 - 🙋 Volunteer console: search donors by district, blood type (incl. compatible types) and eligibility; call/WhatsApp; log donations; verify/deactivate donors; add donors who don't use the app
 - 🏥 Create and manage blood requests, find eligible donors for a request
 - 📱 Cross-platform support (iOS, Android, Web)
