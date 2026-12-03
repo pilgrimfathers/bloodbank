@@ -2,6 +2,7 @@
   "expo": {
     "name": "Blood Bank Kerala",
     "slug": "blood-bank",
+    "owner": "zameel7",
     "version": "2.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
